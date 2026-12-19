@@ -5,9 +5,13 @@ services:
     environment:
       POSTGRES_DB: prayer_pwa
       POSTGRES_USER: prayer_pwa
-      POSTGRES_PASSWORD: prayer_pwa
+      # Only used when the data volume is first initialised. Set it in a
+      # git-ignored .env next to this file (mode 600); never commit it.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    # Host access (migrations, ops scripts) on loopback only. The app container
+    # reaches the database over this project's docker network as host "postgres".
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
 
