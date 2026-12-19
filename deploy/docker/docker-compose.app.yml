@@ -2,7 +2,9 @@
 # Image is built from the repo root Dockerfile:
 #   docker build -t prayer-pwa-app:<yyyymmdd>-<sha> <repo checkout>
 #   APP_IMAGE=prayer-pwa-app:<tag> docker compose up -d   (or set APP_IMAGE in ~/prayer-pwa-docker/.env)
-name: prayer-pwa-app
+# New project name (was prayer-pwa-app) so compose never touches the preserved
+# incident container prayer-pwa-app-incident-20261218.
+name: prayer-pwa-web
 
 services:
   app:
