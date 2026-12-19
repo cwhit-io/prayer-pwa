@@ -1,12 +1,12 @@
 /**
  * One-off / ops: seed field map, enqueue campaign totals for linked users, process queue.
  * Usage: node --env-file=.env.local scripts/push-pco-totals.mjs
- * (or ensure DATABASE_URL is set)
+ * (DATABASE_URL is required)
  */
 import pg from "pg";
 
-const DATABASE_URL =
-  process.env.DATABASE_URL || "postgresql://prayer_pwa:prayer_pwa@localhost:5432/prayer_pwa";
+const DATABASE_URL = process.env.DATABASE_URL;
+if (!DATABASE_URL) throw new Error("DATABASE_URL is not set");
 
 const FIELD_PLEDGED = "total_minutes_pledged";
 const FIELD_PRAYED = "total_minutes_prayed";

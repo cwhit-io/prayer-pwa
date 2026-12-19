@@ -1,21 +1,49 @@
-name: prayer-pwa-app
+# Live prayer-pwa app on docker-138. Copy to ~/prayer-pwa-docker/docker-compose.yml.
+# Image is built from the repo root Dockerfile:
+#   docker build -t prayer-pwa-app:<yyyymmdd>-<sha> <repo checkout>
+#   APP_IMAGE=prayer-pwa-app:<tag> docker compose up -d   (or set APP_IMAGE in ~/prayer-pwa-docker/.env)
+# New project name (was prayer-pwa-app) so compose never touches the preserved
+# incident container prayer-pwa-app-incident-20261218.
+name: prayer-pwa-web
 
 services:
   app:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    image: prayer-pwa-app:20261124
+    image: ${APP_IMAGE:?set APP_IMAGE to the prayer-pwa-app tag to run}
     container_name: ${CONTAINER_NAME:-prayer-pwa-app}
     restart: unless-stopped
-    # host networking: DATABASE_URL (localhost:5432) works unchanged; listens directly on host port.
-    network_mode: host
+    # No host networking. Published on loopback only: cloudflared on this host
+    # dials http://localhost:3000 (it tries ::1 first, then 127.0.0.1).
+    ports:
+      - "127.0.0.1:${APP_PORT:-3000}:3000"
+      - "[::1]:${APP_PORT:-3000}:3000"
+    networks:
+      - db
     env_file:
       - /home/blackhawk/prayer-pwa/.env.local
+      # Container-only overrides (mode 600, not in git): DATABASE_URL pointing at
+      # host "postgres" on the prayer-pwa_default network.
+      - /home/blackhawk/.config/prayer-pwa/app.env
     environment:
-      PORT: ${APP_PORT:-3000}
-      HOSTNAME: ${APP_HOST:-0.0.0.0}
+      PORT: "3000"
+      HOSTNAME: 0.0.0.0
       NODE_ENV: production
       CREDENTIALS_DIRECTORY: /run/appcreds
     volumes:
       - /home/blackhawk/.config/prayer-pwa/notification-scheduler-secret:/run/appcreds/notification-scheduler-secret:ro
+    user: "1000:1000"
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=64m
+      - /app/.next/cache:rw,noexec,nosuid,nodev,size=256m,uid=1000,gid=1000
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 200
+    cpus: 2
+    mem_limit: 1g
+
+networks:
+  db:
+    name: prayer-pwa_default
+    external: true
