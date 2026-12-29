@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- 2026-12-29: First drafts of the January 2027 30 Days of Prayer landing page and mailer in `marketing/30-days-of-prayer/` (not part of the app; not published).
 - 2026-08-31: Elastic Email HTML for a three-message Pray Like Crazy series in `docs/elastic-email/`.
 - 2026-08-26: Manual/add-time prayer save no longer fails before local noon with “start time must be before its end time.”
 - 2026-08-26: Disabled the Alex demo login (`000000` / `260-276-7404`); that number uses a real OTP again.

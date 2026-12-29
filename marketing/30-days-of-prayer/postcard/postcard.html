@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>30 Days of Prayer mailer, 6x9 (DRAFT)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400;700;900&display=swap">
+<!--
+  Trim 9in x 6in. Bleed .125in (page 9.25 x 6.25). Safe margin .25in inside trim
+  (= .375in from the page edge). Add ?guides to the URL to show trim/safe lines.
+-->
+<style>
+@page{size:9.25in 6.25in;margin:0}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{font-family:"Roboto Condensed","Arial Narrow",Arial,sans-serif;background:#555}
+.side{position:relative;width:9.25in;height:6.25in;overflow:hidden;background:#000;color:#f5f5f5;break-after:page}
+.side:last-of-type{break-after:auto}
+.abs{position:absolute}
+.y{color:#ffd300}
+h1,h2{font-weight:900;text-transform:uppercase}
+.todo{display:inline-block;border:1.5pt dashed currentColor;border-radius:3pt;padding:0 4pt;font-weight:700;text-transform:none}
+
+/* Front */
+.front .photo{left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:100% 50%}
+.front .shade{inset:0;background:linear-gradient(90deg,rgba(0,0,0,.85) 0%,rgba(0,0,0,.55) 50%,rgba(0,0,0,0) 72%)}
+.front .logo{left:.42in;top:.42in;width:3.5in}
+.front h1{left:.42in;top:1.75in;font-size:66pt;line-height:.93}
+.front h1 span{display:block}
+.front .when{left:.42in;top:4.18in;font-size:20pt;font-weight:900;text-transform:uppercase}
+.front .when .todo{display:block;width:max-content;font-size:10pt;margin-top:3pt;color:#ffd300}
+.front .kingdom{left:.42in;bottom:.42in;width:4.6in;font-size:15pt;line-height:1.2;font-weight:700;color:#ffd300}
+
+/* Back */
+.msg{left:0;top:0;bottom:0;width:4.375in;padding:.4in .22in .4in .4in;background:#101010}
+.msg h2{font-size:21pt;line-height:1}
+.msg>p{font-size:10.5pt;line-height:1.35;margin-top:.1in}
+.steps{list-style:none;margin-top:.16in}
+.steps li{display:flex;gap:.1in;font-size:10.5pt;line-height:1.25;margin-bottom:.09in}
+.steps b{flex:none;width:.25in;height:.25in;border-radius:50%;border:1.2pt solid #ffd300;color:#ffd300;display:grid;place-items:center}
+.cta{position:absolute;left:.4in;right:.22in;bottom:.4in;border-top:2pt solid #ffd300;padding-top:.14in}
+.cta .row{display:flex;gap:.14in;align-items:center}
+.qr{flex:none;width:1.15in;height:1.15in;background:#fff;color:#000;border:1.5pt dashed #000;outline:4pt solid #fff;display:grid;place-items:center;text-align:center;font-size:8.5pt;font-weight:900;line-height:1.2;margin:4pt}
+.cta h3{font-size:13pt;text-transform:uppercase;font-weight:900;line-height:1.1}
+.cta p{font-size:10pt;margin-top:4pt;line-height:1.3}
+.cta .todo{font-size:9pt;color:#ffd300}
+
+/* Address side: white, 4.75in of trim width + bleed */
+.mail{left:4.375in;top:0;right:0;bottom:0;background:#fff;color:#111}
+.return{left:.25in;top:.375in;font-size:8.5pt;line-height:1.3}
+.indicia{right:.375in;top:.375in;width:1.35in;height:.95in;border:1pt dashed #111;display:grid;place-items:center;text-align:center;font-size:7.5pt;font-weight:700;padding:4pt;line-height:1.25}
+.address{left:1in;top:2.9in;width:3.1in;border:1pt dashed #888;padding:.14in;font-size:10.5pt;line-height:1.45}
+/* Bottom .625in (+ bleed) of the mail panel stays blank for the USPS barcode. */
+
+.guides .side::before,.guides .side::after{content:"";position:absolute;z-index:9;pointer-events:none}
+.guides .side::before{inset:.125in;border:1px solid magenta}
+.guides .side::after{inset:.375in;border:1px dashed cyan}
+.guides .back .clear{display:block}
+.clear{display:none;position:absolute;right:.125in;bottom:.125in;width:4.75in;height:.625in;border:1px dashed orange;z-index:9}
+</style>
+</head>
+<body>
+
+<section class="side front">
+  <img class="abs photo" src="../../../public/hero-pray-like-crazy-4k.jpg" alt="">
+  <div class="abs shade"></div>
+  <img class="abs logo" src="../../../public/header-logo.png" alt="Pray Like Crazy">
+  <h1 class="abs">30 Days <span class="y">of Prayer</span></h1>
+  <div class="abs when">January 2027 <span class="todo">CONFIRM: start and end dates</span></div>
+  <p class="abs kingdom">Your Kingdom come in Fort Wayne as it is in heaven.</p>
+</section>
+
+<section class="side back">
+  <div class="abs msg">
+    <h2>Start the year<br><span class="y">praying together</span></h2>
+    <p>For 30 days in January, Blackhawk is inviting you to pray. Every minute you log counts toward one million minutes of prayer for Fort Wayne.</p>
+    <ul class="steps">
+      <li><b>1</b><span>Set a time you can return to each day.</span></li>
+      <li><b>2</b><span>Pray with guided prompts or the prayer timer.</span></li>
+      <li><b>3</b><span>Log your minutes in Pray Like Crazy.</span></li>
+    </ul>
+    <div class="cta">
+      <div class="row">
+        <div class="qr">QR CODE<br>PLACEHOLDER<br>landing page</div>
+        <div>
+          <h3>See how to<br>take part</h3>
+          <p><span class="todo">CONFIRM: landing page URL</span></p>
+          <p>Start praying now:<br><b class="y">fortwayneprays.org</b></p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="abs mail">
+    <div class="abs return"><b>Blackhawk Ministries</b><br>7400 E State Blvd<br>Fort Wayne, IN 46815</div>
+    <div class="abs indicia">PERMIT INDICIA<br>PLACEHOLDER<br>class, city, permit no.<br>to be confirmed</div>
+    <div class="abs address">[RECIPIENT NAME]<br>[STREET ADDRESS]<br>[CITY], [ST] [ZIP+4]</div>
+  </div>
+  <div class="clear"></div>
+</section>
+
+<script>if(location.search.includes("guides"))document.body.classList.add("guides")</script>
+</body>
+</html>
