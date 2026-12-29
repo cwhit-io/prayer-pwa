@@ -1,0 +1,104 @@
+# prayer-pwa (fortwayneprays.org / prayfw.org) on web-2, staged 2026-12-20 from docker-138.
+# Old stack: ~/prayer-pwa-docker/docker-compose.yml (app, project prayer-pwa-web) +
+#            ~/prayer-pwa/docker-compose.yml (postgres, project prayer-pwa) on docker-138.
+#
+# App image is built locally (not on GHCR) and was copied with docker save | docker load.
+#   tag:            prayer-pwa-app:20261218-0f8f151 (repo commit 0f8f151)
+#   id on docker-138 (config digest): sha256:b89693ff8bc2643d777388378b68d42e8eb53a6f05e25f54a8c300d339c5e5e2
+#   id on web-2 (containerd store, manifest digest): sha256:7a798d8507336a5a834884941a02a4b40d3a9097fa056770df669abd7224a06b
+#
+# Secrets (mode 600, never commit): env/app.env (DATABASE_URL, wins over env.local),
+# env/env.local (YouVersion key, public URL), env/postgres.env (POSTGRES_PASSWORD, used on first init),
+# secrets/notification-scheduler-secret. DB password and scheduler secret were rotated for this copy.
+#
+# Notifications: the app only sends them when something POSTs /api/internal/notifications/run
+# with the scheduler secret. On docker-138 that is a systemd user timer (prayer-notifications.timer,
+# every 5 min). Nothing on web-2 triggers it yet; see SWAP.md.
+name: prayer-pwa
+
+services:
+  postgres:
+    image: postgres:16@sha256:ca0bd484cb98bf4b24eb1010e73fb3fcbd6714d240fbc1a10eea5b7dbecb641d  # 16.15, same as docker-138
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: prayer_pwa
+      POSTGRES_USER: prayer_pwa
+    env_file:
+      - ./env/postgres.env
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - db
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U prayer_pwa -d prayer_pwa"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    # No host port: reach it with  sg docker -c "docker compose exec postgres psql -U prayer_pwa prayer_pwa"
+
+  app:
+    image: ghcr.io/cwhit-io/prayer-pwa:sha-5781b0f
+    container_name: prayer-pwa-app
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:13000:3000"
+    networks:
+      - db
+    env_file:
+      - ./env/env.local
+      - ./env/app.env
+    environment:
+      PORT: "3000"
+      HOSTNAME: 0.0.0.0
+      NODE_ENV: production
+      CREDENTIALS_DIRECTORY: /run/appcreds
+    volumes:
+      - ./secrets/notification-scheduler-secret:/run/appcreds/notification-scheduler-secret:ro
+    user: "1000:1000"
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=64m
+      - /app/.next/cache:rw,noexec,nosuid,nodev,size=256m,uid=1000,gid=1000
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 200
+    cpus: 2
+    mem_limit: 1g
+
+  scheduler:
+    # Replaces the host systemd timer: POSTs to the app every 5 minutes (same request the old prayer-notifications.timer made).
+    image: curlimages/curl:8.24.0@sha256:7e4453d5b75226300a567e6b7b865d8c0da503d1550bbf5cd57849d69c8d9d4c
+    container_name: prayer-pwa-scheduler
+    restart: unless-stopped
+    depends_on:
+      - app
+    networks:
+      - db
+    user: "1000:1000"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - ./secrets/notification-scheduler-secret:/run/appcreds/notification-scheduler-secret:ro
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        while true; do
+          sleep $$((RANDOM % 120 + 240))
+          curl --fail --silent --show-error --max-time 900 --request POST --header "Authorization: Bearer $$(cat /run/appcreds/notification-scheduler-secret)" http://app:3000/api/internal/notifications/run || echo "scheduler run failed"
+        done
+
+networks:
+  db:
+    name: prayer-pwa_default
+
+volumes:
+  postgres_data:
+    name: prayer-pwa_postgres_data
