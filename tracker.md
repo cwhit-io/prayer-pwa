@@ -2,6 +2,7 @@
 
 ## Status
 
+- [ ] 30 Days of Prayer (January 2027): landing page and mailer drafts in `marketing/30-days-of-prayer/`, waiting on facts and copy approval
 - [x] Capture the build plan from the source attachment
 - [x] Create a Markdown plan tracker
 - [x] Add repo operating notes for agents
